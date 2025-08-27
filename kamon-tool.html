@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>家紋・文様作成ツール（iPad安定版）</title>
+  <style>
+    body{font-family:system-ui,-apple-system,'Hiragino Kaku Gothic Pro','Meiryo',sans-serif;margin:0;padding:20px;background:#f5f7fa;min-height:100vh}
+    .container{max-width:1000px;margin:0 auto;background:#fff;border-radius:14px;padding:20px;box-shadow:0 8px 24px rgba(0,0,0,.08)}
+    h1{text-align:center;margin:6px 0 14px}
+    .mode-selector{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:10px}
+    .mode-btn{background:#7f8c8d;color:#fff;border:none;padding:9px 14px;border-radius:999px;cursor:pointer;font-weight:700}
+    .mode-btn.active{background:#27ae60}
+    .canvas-wrap{display:flex;justify-content:center;margin:14px 0}
+    canvas{border:3px solid #34495e;border-radius:12px;background:#fff;touch-action:none; /* ←重要 */ }
+    .controls{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:14px 0}
+    .chip{background:#ecf0f1;padding:8px 12px;border-radius:10px;display:inline-flex;align-items:center;gap:8px}
+    .btn{background:#3498db;color:#fff;border:none;padding:9px 16px;border-radius:999px;font-weight:700}
+    .btn.warn{background:#e74c3c}
+    .legend{text-align:center;font-size:13px;color:#6b7280}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🌸 家紋・文様作成ツール（iPad安定版）🌸</h1>
+
+    <div class="mode-selector" id="modeSelector">
+      <button class="mode-btn active" data-mode="rotate">回転モード（第1象限）</button>
+      <button class="mode-btn" data-mode="horizontal">線対称モード（第1-2象限）</button>
+      <button class="mode-btn" data-mode="vertical">線対称モード（第2-3象限）</button>
+    </div>
+
+    <div class="canvas-wrap">
+      <!-- 等倍 500×500（まず確実に表示させる） -->
+      <canvas id="canvas" width="500" height="500" aria-label="作図キャンバス"></canvas>
+    </div>
+    <div class="legend">※ 回転＝右上だけ／x対称＝上半分／y対称＝左半分に描けます</div>
+
+    <div class="controls">
+      <div class="chip">
+        <label for="color">色</label>
+        <input type="color" id="color" value="#000000">
+      </div>
+      <div class="chip">
+        <label for="size">線の太さ</label>
+        <input type="range" id="size" min="1" max="32" value="3">
+        <span id="sizeVal">3</span>
+      </div>
+      <button class="btn" id="apply">変換実行</button>
+      <button class="btn" id="save">保存（PNG）</button>
+      <button class="btn warn" id="clear">クリア</button>
+    </div>
+  </div>
+
+  <script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d', { willReadFrequently: true }); // iPadでの安定性向上
+    const modeSelector = document.getElementById('modeSelector');
+    const color = document.getElementById('color');
+    const size = document.getElementById('size');
+    const sizeVal = document.getElementById('sizeVal');
+    const btnApply = document.getElementById('apply');
+    const btnSave = document.getElementById('save');
+    const btnClear = document.getElementById('clear');
+
+    let mode = 'rotate';           // r
